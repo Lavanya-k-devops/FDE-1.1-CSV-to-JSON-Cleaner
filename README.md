@@ -31,21 +31,14 @@ Build a Python application that reads customer records from CSV files, validates
 
 ```text
 csv-json-cleaner/
-│
 ├── input/
 │   ├── customers.csv
 │   └── bad_inputs/
 │       ├── missing_values.csv
 │       ├── invalid_types.csv
 │       └── missing_columns.csv
-│
 ├── output/
-│   ├── customers_clean.json
-│   └── [Generated test JSON files]
-│
 ├── logs/
-│   └── [Generated application log files]
-│
 ├── cleaner.py
 └── README.md
 ```
