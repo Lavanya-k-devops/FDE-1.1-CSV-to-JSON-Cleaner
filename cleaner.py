@@ -159,4 +159,3 @@ if __name__ == "__main__":
     cleaner.save_json(records)
 
     print(f"Total valid records: {len(records)}")
-```
