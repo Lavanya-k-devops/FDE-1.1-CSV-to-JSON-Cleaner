@@ -1,5 +1,3 @@
-%%writefile cleaner.py
-
 import csv
 import json
 import logging
