@@ -1,3 +1,4 @@
+%%writefile cleaner.py
 
 import csv
 import json
@@ -24,7 +25,9 @@ class DataCleaner:
     def validate_record(self, row):
 
         for field in self.REQUIRED_COLUMNS:
-            if not row.get(field, "").strip():
+            value = row.get(field)
+
+            if value is None or not str(value).strip():
                 return False
 
         try:
@@ -65,21 +68,30 @@ class DataCleaner:
 
                 for row_number, row in enumerate(reader, start=2):
 
-                    if self.validate_record(row):
-                        valid_records.append({
-                            "customer_id": int(row["customer_id"]),
-                            "name": row["name"],
-                            "email": row["email"],
-                            "age": int(row["age"])
-                        })
-                    else:
-                        logging.warning(
-                            "Invalid record at row %s: %s",
-                            row_number, row
+                    try:
+                        if self.validate_record(row):
+                            valid_records.append({
+                                "customer_id": int(row["customer_id"]),
+                                "name": row["name"].strip(),
+                                "email": row["email"].strip(),
+                                "age": int(row["age"])
+                            })
+                        else:
+                            logging.warning(
+                                "Invalid record at row %s: %s",
+                                row_number, row
+                            )
+
+                    except Exception:
+                        logging.exception(
+                            "Error processing row %s", row_number
                         )
 
         except FileNotFoundError:
             logging.error("Input CSV file not found.")
+
+        except PermissionError:
+            logging.error("Permission denied while reading input file.")
 
         except Exception:
             logging.exception("Unexpected processing error.")
@@ -88,7 +100,13 @@ class DataCleaner:
 
     def save_json(self, records):
 
-        with open(self.output_file, "w") as file:
-            json.dump(records, file, indent=4)
+        try:
+            with open(self.output_file, "w") as file:
+                json.dump(records, file, indent=4)
 
-        print("Cleaned JSON file saved successfully!")
+            logging.info("JSON output saved successfully.")
+            print("Cleaned JSON file saved successfully!")
+
+        except (OSError, TypeError, ValueError):
+            logging.exception("Failed to save JSON output.")
+            print("Error: Unable to save JSON output.")
